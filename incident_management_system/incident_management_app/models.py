@@ -1,1 +1,0 @@
-from incident_management_app.django_models.model_incident import Incident

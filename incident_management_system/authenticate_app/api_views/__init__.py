@@ -1,5 +1,0 @@
-from authenticate_app.api_views.login import login_user
-from authenticate_app.api_views.forgot_password import forgot_password
-from authenticate_app.api_views.register import register_user
-from authenticate_app.api_views.validate_otp import validate_reset_token
-from authenticate_app.api_views.reset_password import reset_password
