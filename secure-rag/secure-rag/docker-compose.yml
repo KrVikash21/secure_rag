@@ -1,0 +1,68 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    container_name: rag-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - minio
+    volumes:
+      - ./data:/data
+    networks:
+      - rag-net
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+    container_name: rag-worker
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - minio
+    volumes:
+      - ./data:/data
+    networks:
+      - rag-net
+
+  redis:
+    image: redis:7
+    container_name: rag-redis
+    networks:
+      - rag-net
+
+  minio:
+    image: minio/minio
+    container_name: rag-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - ./minio-data:/data
+    networks:
+      - rag-net
+  vllm:
+    build:
+      context: .
+      dockerfile: docker/vllm.Dockerfile
+    container_name: rag-vllm
+    ports:
+      - "8001:8001"
+    networks:
+    - rag-net
+
+networks:
+  rag-net:
+    driver: bridge
